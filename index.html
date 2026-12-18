@@ -117,6 +117,15 @@
 
   .t-item .q { font-family: 'Playfair Display', serif; font-style: italic; color: var(--rose-soft); margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--rose); }
 
+
+
+  /* chapter 7 (2027) */
+  .ch7 { margin-top: 18px; text-align: center; padding: 18px 10px 4px; border-top: 1px dashed rgba(255,159,184,.4); }
+  .ch7 .y { font-size: 4.6rem; line-height: 1.1; background: linear-gradient(90deg, #ffb3c8, #ffd9a0, #ff5c8a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .t-item .ch7 p { font-size: 1.1rem; color: var(--cream); margin: 4px 0 0; }
+  .t-item .ch7 p b { color: var(--gold); font-weight: 600; }
+  .ch7 .nm { font-size: 1.8rem; line-height: 1.3; color: var(--rose-soft); margin-top: 10px; }
+
   /* cake */
   #cakeWrap { display: flex; flex-direction: column; align-items: center; gap: 24px; }
   .cake { width: 240px; height: 250px; position: relative; }
@@ -141,6 +150,16 @@
   @keyframes smoke { 0% { opacity: .8; transform: translate(-50%, 0) scale(1);} 100% { opacity: 0; transform: translate(-50%, -50px) scale(5);} }
   #wish { min-height: 2.4em; font-size: 2rem; color: var(--gold); opacity: 0; transition: opacity 1s; }
   #wish.show { opacity: 1; }
+
+
+
+  /* love meter */
+  .meter-heart { background: none; border: none; font-size: 7rem; line-height: 1; color: var(--rose); cursor: pointer; filter: drop-shadow(0 0 22px var(--rose)); transition: transform .12s; -webkit-tap-highlight-color: transparent; }
+  .meter-heart:active { transform: scale(.85); }
+  .bar { width: 100%; max-width: 300px; height: 16px; margin: 10px auto 14px; background: rgba(255,255,255,.12); border-radius: 20px; overflow: hidden; border: 1px solid var(--glass-border); }
+  #barFill { height: 100%; width: 0; background: linear-gradient(90deg, #ff9fb8, #ff5c8a, #ffd9a0); border-radius: 20px; transition: width .25s; }
+  #meterText { font-size: 1.3rem; color: var(--gold); min-height: 3.2em; line-height: 1.5; }
+
 
   /* finale */
   #finale h2 { font-size: clamp(2.6rem, 9vw, 5rem); background: linear-gradient(90deg, #ffb3c8, #ffd9a0); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -212,8 +231,8 @@
 
 <!-- GALLERY -->
 <section id="gallery">
-  <h2 class="title script reveal">Our Memories</h2>
-  <p class="subtitle reveal">every moment with you is my favourite</p>
+  <h2 class="title script reveal">Us, As I Dream It</h2>
+  <p class="subtitle reveal">the two of us, the way my heart sees us</p>
   <div class="gallery" id="galleryGrid"></div>
 </section>
 
@@ -222,6 +241,15 @@
   <h2 class="title script reveal">Our Story</h2>
   <p class="subtitle reveal">how we got here, one beautiful step at a time</p>
   <div class="timeline" id="timeline"></div>
+</section>
+
+<!-- LOVE METER -->
+<section id="meter">
+  <h2 class="title script reveal">How Much I Love You</h2>
+  <p class="subtitle reveal">tap the heart to find out</p>
+  <button id="meterHeart" class="meter-heart reveal" aria-label="tap">♥</button>
+  <div class="bar reveal"><div id="barFill"></div></div>
+  <div id="meterText" class="serif reveal">0%</div>
 </section>
 
 <!-- CAKE -->
@@ -252,6 +280,8 @@
   <p class="reveal serif" id="finalText"></p>
   <div class="big-heart reveal">♥</div>
   <div class="script reveal" style="font-size:2.6rem;color:var(--rose-soft);margin-top:6px">MadhuSowmya</div>
+  <div class="script reveal" style="font-size:2.2rem;color:var(--gold);margin-top:14px">I love you Nishi ♥</div>
+
 </section>
 
 <footer id="footer"></footer>
@@ -271,7 +301,7 @@ const CONFIG = {
   letter: [
     "Happy Birthday, my Bubu. Today the world got the most beautiful person it has ever known, and somehow I got to be the one who loves her.",
     "Before you, I didn't know a smile could make a whole day better, or that someone's voice could feel like home. You changed my ordinary days into my favourite memories.",
-    "Thank you for your patience, your laughter, and the way you make me want to be better every day. I promise to keep choosing you, today, tomorrow, and always.",
+    "Thank you, my angry bird, for your patience, your laughter, and the way you make me want to be better every day. I promise to keep choosing you, today, tomorrow, and always.",
     "May this year bring you everything your heart hopes for. And whatever comes, I'll be right beside you, holding your hand."
   ],
 
@@ -299,8 +329,14 @@ const CONFIG = {
     { date: "Chapter 4", title: "Madhu, My Honey", text: "More than 12 months later, I finally learned your sweet name, Madhusmita, as sweet as honey.", quote: "Some names taste like honey." },
     { date: "Chapter 5", title: "Our First Hello", text: "My friend request, accepted. And our very first words to each other were “HAPPY BIRTHDAY”.", quote: "Our story began with a celebration." },
     { date: "Chapter 6", title: "Us, Always", text: "So many fights, so many silences, and still we found our way back, because we can’t live without each other.", quote: "Love isn’t about never falling apart. It’s about always finding your way back." },
+    { date: "Chapter 7", title: "Loading..", text: "7th chapter, with 7 steps for 7 janam in 2027th year.", quote: "This is your last birthday as a single girl. From now on, every birthday is ours.", year: true },
     { date: "Forever", title: "Still Falling", text: "Not only today, but for saat janam. I will keep falling for you, again and again.", quote: "One lifetime is never enough for a love like ours." }
   ],
+
+  loveMessage: "Overflow! My love for you can't be measured 💕",
+  loveReason: "There is no reason for my love. I just loved you.",
+
+  nextYear: "2027",   // the birthday you will celebrate together
 
   wishText: "May all your wishes come true 💫",
   finalText: "You are my today, my tomorrow and my always. Happy Birthday, my baby doll. Here's to many more years together. 💕",
@@ -329,7 +365,9 @@ $("#galleryGrid").innerHTML = CONFIG.photos.map(p =>
   `<figure class="polaroid reveal"><div class="ph">💗<img src="${p.src}" alt="${p.caption}" style="position:absolute;opacity:0" onload="this.style.position='static';this.style.opacity=1;this.previousSibling.remove()" onerror="this.remove()"></div><figcaption class="script">${p.caption}</figcaption></figure>`).join("");
 
 $("#timeline").innerHTML = CONFIG.story.map(s =>
-  `<div class="t-item reveal"><small>${s.date}</small><h4>${s.title}</h4><p>${s.text}</p><p class="q">“${s.quote}”</p></div>`).join("");
+  `<div class="t-item reveal"><small>${s.date}</small><h4>${s.title}</h4><p>${s.text}</p><p class="q">“${s.quote}”</p>` +
+  (s.year ? `<div class="ch7"><div class="y script">${CONFIG.nextYear}</div><p class="serif">Next year, we celebrate your birthday <b>as a couple</b>. 💍</p><div class="script nm">Madhusmita ♥ Sowmyaranjan</div></div>` : "") +
+  `</div>`).join("");
 
 $("#finalText").textContent = CONFIG.finalText;
 $("#footer").textContent = CONFIG.coupleName + " ♥ Made with love by " + CONFIG.yourName;
@@ -386,6 +424,21 @@ function loop() {
   pieces = pieces.filter(p => p.y < cv.height + 20 && p.life < 300);
   if (pieces.length) requestAnimationFrame(loop); else { running = false; ctx.clearRect(0, 0, cv.width, cv.height); }
 }
+
+
+// love meter
+(function () {
+  let v = 0, finished = false;
+  const fill = $("#barFill"), txt = $("#meterText");
+  const steps = ["", "A little... \uD83D\uDE0A", "Getting bigger... \uD83D\uDE0D", "Wow, so much! \uD83E\uDD70", "Almost full... \uD83D\uDC97"];
+  $("#meterHeart").addEventListener("click", () => {
+    if (finished) { burst(60); return; }
+    v = Math.min(100, v + 8 + Math.random() * 6);
+    fill.style.width = v + "%";
+    if (v >= 100) { finished = true; txt.innerHTML = "\u221E " + CONFIG.loveMessage + "<br><span class=\"script\" style=\"font-size:1.9rem;color:var(--rose-soft);display:inline-block;margin-top:10px\">" + CONFIG.loveReason + "</span>"; burst(260); }
+    else txt.textContent = Math.round(v) + "%  " + steps[Math.min(4, Math.floor(v / 22))];
+  });
+})();
 
 // buttons
 $("#openBtn").addEventListener("click", () => {
