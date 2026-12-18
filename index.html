@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
 <title>Happy Birthday, My Love</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -161,6 +162,24 @@
   #meterText { font-size: 1.3rem; color: var(--gold); min-height: 3.2em; line-height: 1.5; }
 
 
+
+  /* lock screen */
+  html.is-locked, html.is-locked body { overflow: hidden; height: 100%; }
+  #lock { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; background: radial-gradient(circle at 50% 30%, #4a1540, #1a0b1f 70%); transition: opacity 1s ease, visibility 1s; }
+  #lock.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+  .lock-in { max-width: 380px; width: 100%; }
+  .lock-ico { font-size: 3.4rem; animation: bob 2.2s infinite; margin: 6px 0; }
+  .lock-title { font-size: 2.6rem; line-height: 1.15; color: var(--rose-soft); margin-bottom: 10px; }
+  .lock-msg { font-size: 1.1rem; color: var(--cream); line-height: 1.7; }
+  .lock-msg b { color: var(--gold); }
+  #lockCd { display: flex; gap: 10px; justify-content: center; margin: 26px 0 18px; }
+  #lockCd .cd { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 16px; padding: 12px 6px; min-width: 70px; }
+  #lockCd .cd b { display: block; font-size: 1.8rem; font-weight: 500; color: var(--gold); }
+  #lockCd .cd span { font-size: .65rem; letter-spacing: .15em; text-transform: uppercase; color: #e9c8d3; }
+  #lock.cd-only .small-caps, #lock.cd-only .lock-ico, #lock.cd-only .lock-title, #lock.cd-only .lock-msg { display: none; }
+  #lock.cd-only #lockCd { margin: 0 0 12px; }
+  .lock-sub { color: #cfa9b8; font-weight: 300; font-size: .95rem; }
+
   /* finale */
   #finale h2 { font-size: clamp(2.6rem, 9vw, 5rem); background: linear-gradient(90deg, #ffb3c8, #ffd9a0); -webkit-background-clip: text; background-clip: text; color: transparent; }
   #finale p { max-width: 520px; margin: 14px auto 0; color: #f2d9e1; }
@@ -200,6 +219,17 @@
 </head>
 
 <body>
+<div id="lock">
+  <div class="lock-in">
+    <div class="small-caps">MadhuSowmya ♥</div>
+    <div class="lock-ico" id="lockIco">🎂</div>
+    <h1 class="script lock-title" id="lockTitle">Advance Happy Birthday,<br>my Jaanu 💕</h1>
+    <p class="serif lock-msg" id="lockMsg">Please open this site after <b>12:00 AM</b> tonight<br>to see the surprise from your husband 💌<span id="lockDate" hidden></span></p>
+    <div id="lockCd"></div>
+    <p class="lock-sub" id="lockSub" style="display:none"></p>
+    <button class="btn" id="lockOpen" style="display:none">Open Your Surprise 🎁</button>
+  </div>
+</div>
 <div id="hearts"></div>
 <canvas id="confetti"></canvas>
 <button id="music" title="Play / pause music">🎵</button>
@@ -338,6 +368,8 @@ const CONFIG = {
 
   nextYear: "2027",   // the birthday you will celebrate together
 
+  unlockAt: "2026-12-19T00:00:00+05:30",   // when the page opens (India time, 12:00 AM), checked against the server clock, not the phone
+
   wishText: "May all your wishes come true 💫",
   finalText: "You are my today, my tomorrow and my always. Happy Birthday, my baby doll. Here's to many more years together. 💕",
 
@@ -438,6 +470,69 @@ function loop() {
     if (v >= 100) { finished = true; txt.innerHTML = "\u221E " + CONFIG.loveMessage + "<br><span class=\"script\" style=\"font-size:1.9rem;color:var(--rose-soft);display:inline-block;margin-top:10px\">" + CONFIG.loveReason + "</span>"; burst(260); }
     else txt.textContent = Math.round(v) + "%  " + steps[Math.min(4, Math.floor(v / 22))];
   });
+})();
+
+// lock screen until midnight (uses the SERVER's clock, never the phone's clock)
+(function () {
+  const lock = $("#lock"), target = new Date(CONFIG.unlockAt).getTime();
+  const preview = /[?&]preview/.test(location.search);   // add ?preview to the link to see the real page early
+  if (isNaN(target) || preview) { lock.remove(); return; }
+  document.documentElement.classList.add("is-locked");
+  try { $("#lockDate").textContent = new Date(target).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" }); } catch (e) { $("#lockDate").textContent = "her birthday"; }
+  const cd = $("#lockCd"), sub = $("#lockSub");
+  cd.innerHTML = ["hours", "mins", "secs"].map(l => `<div class="cd"><b>--</b><span>${l}</span></div>`).join("");
+  let base = null, tickT = null, syncT = null;
+
+  // trusted "now": server time at last sync + monotonic time since (immune to changes of the phone's date/time)
+  const now = () => base.server + (performance.now() - base.perf);
+  async function sync() {
+    const url = location.pathname + "?_t=" + Date.now();
+    const t0 = performance.now();
+    let r;
+    try { r = await fetch(url, { method: "HEAD", cache: "no-store" }); if (!r.ok) throw 0; }
+    catch (e) { r = await fetch(url, { cache: "no-store" }); }
+    const t1 = performance.now();
+    const d = Date.parse(r.headers.get("Date"));
+    if (isNaN(d)) throw new Error("no server date");
+    const age = parseInt(r.headers.get("Age") || "0", 10) || 0;
+    base = { server: d + age * 1000 + (t1 - t0) / 2, perf: t1 };
+  }
+
+  function unlockNow() { clearInterval(tickT); clearInterval(syncT); document.documentElement.classList.remove("is-locked"); lock.remove(); }
+
+  function tick() {
+    const diff = target - now();
+    if (diff <= 0) { clearInterval(tickT); clearInterval(syncT); ready(); return; }
+    const d = Math.floor(diff / 864e5), h = Math.floor(diff % 864e5 / 36e5), m = Math.floor(diff % 36e5 / 6e4), sec = Math.floor(diff % 6e4 / 1e3);
+    const cell = (n, l) => `<div class="cd"><b>${String(n).padStart(2, "0")}</b><span>${l}</span></div>`;
+    cd.innerHTML = (d > 0 ? cell(d, "days") : "") + cell(h, "hours") + cell(m, "mins") + cell(sec, "secs");
+  }
+  function ready() {
+    lock.classList.remove("cd-only");
+    $("#lockIco").textContent = "\uD83C\uDF82";
+    $("#lockTitle").textContent = "Happy Birthday, " + CONFIG.herName + "!";
+    $("#lockMsg").innerHTML = "It's midnight. Your surprise is ready \uD83D\uDC95";
+    cd.style.display = "none"; sub.style.display = "none";
+    $("#lockOpen").style.display = "inline-block";
+    burst(120);
+  }
+  $("#lockOpen").addEventListener("click", () => {
+    lock.classList.add("gone");
+    document.documentElement.classList.remove("is-locked");
+    window.scrollTo(0, 0);
+    burst(260); playMusic();
+    setTimeout(() => lock.remove(), 1100);
+  });
+
+  function start() {
+    sync().then(() => {
+      if (now() >= target) { unlockNow(); return; }       // she opened it after midnight
+      sub.style.display = "none";
+      tick(); tickT = setInterval(tick, 1000);
+      syncT = setInterval(() => sync().catch(() => {}), 60000);
+    }).catch(() => { sub.textContent = "Connecting\u2026"; sub.style.display = "block"; setTimeout(start, 4000); });
+  }
+  start();
 })();
 
 // buttons
